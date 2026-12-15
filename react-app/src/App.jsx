@@ -17,6 +17,7 @@ import ReportModal from './ReportModal'
 import Messages from './pages/Messages'
 import Chat from './pages/Chat'
 import Notifications from './pages/Notifications'
+import Snow from './Snow'
 
 function useStore(key, init) {
   const [v, set] = useState(() => { try { return JSON.parse(localStorage.getItem(key)) ?? init } catch { return init } })
@@ -40,7 +41,9 @@ export default function App() {
   const [profile, setProfile] = useState(null)
   const [maint, setMaint] = useState(null)
   const [tab, setTab] = useState(() => new URLSearchParams(location.search).get('tab') || 'home')
-  const [open, setOpen] = useState(null)
+  const [open, setOpen] = useState(() => new URLSearchParams(location.search).get('post'))
+  const [editPost, setEditPost] = useState(null)
+  const [snow, setSnow] = useStore('bmh-snow', false)
   const [authOpen, setAuthOpen] = useState(false)
   const [viewUser, setViewUser] = useState(null)
   const [report, setReport] = useState(null)
@@ -88,7 +91,7 @@ export default function App() {
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-white/10 dark:bg-navy-950/80">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
           <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-soft text-lg shadow-glow">🚌</div>
-          <h1 className="flex-1 text-lg font-extrabold tracking-tight">BUSSID <span className="text-accent">Mods</span> Hub</h1>
+          <h1 className="min-w-0 flex-1 truncate text-lg font-extrabold tracking-tight">BUSSID <span className="text-accent">Mods</span> Hub</h1>
           {!online && <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-500">Offline</span>}
           {install && <button onClick={install} className="btn btn-primary !py-2">Install</button>}
           {!user && <button onClick={needLogin} className="btn btn-primary !py-2">Sign in</button>}
@@ -96,13 +99,15 @@ export default function App() {
             <button onClick={() => setTab('msgs')} aria-label="Messages" className="relative grid h-9 w-9 place-items-center rounded-xl border border-slate-200 dark:border-white/10">💬{unreadM > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-red-500" />}</button>
             <button onClick={() => setTab('notifs')} aria-label="Notifications" className="relative grid h-9 w-9 place-items-center rounded-xl border border-slate-200 dark:border-white/10">🔔{unreadN > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{unreadN}</span>}</button>
           </>}
+          <button onClick={() => setSnow(!snow)} aria-label="Snow" className={`grid h-9 w-9 place-items-center rounded-xl border dark:border-white/10 ${snow ? 'border-accent bg-accent/10' : 'border-slate-200'}`}>❄️</button>
           <button onClick={() => setDark(!dark)} aria-label="Toggle theme" className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 hover:bg-slate-100 dark:border-white/10 dark:hover:bg-white/10">{dark ? '☀️' : '🌙'}</button>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-4">
         {tab === 'create' && user ? <Create user={user} profile={profile} onDone={() => setTab('me')} />
-          : tab === 'me' && user ? <Profile user={user} profile={profile} onOpen={setOpen} onEdit={() => setTab('edit')} onAdmin={() => setTab('admin')} />
+          : tab === 'me' && user ? <Profile user={user} profile={profile} onOpen={setOpen} onEdit={() => setTab('edit')} onAdmin={() => setTab('admin')} onEditPost={(p) => { setEditPost(p); setTab('editpost') }} />
+          : tab === 'editpost' && user && editPost ? <Create key={editPost.id} user={user} profile={profile} editPost={editPost} onDone={() => setTab('me')} />
           : tab === 'edit' && user ? <EditProfile user={user} profile={profile} onDone={() => setTab('me')} />
           : tab === 'admin' && user ? <Admin user={user} profile={profile} onOpen={setOpen} />
           : tab === 'msgs' && user ? <Messages user={user} onChat={openChat} />
@@ -122,6 +127,7 @@ export default function App() {
 
       {open && <Detail id={open} user={user} onClose={() => setOpen(null)} onReport={setReport} onUser={openUser} />}
       {report && user && <ReportModal target={report} user={user} profile={profile} onClose={() => setReport(null)} />}
+      {snow && <Snow />}
       {authOpen && <Auth onClose={() => setAuthOpen(false)} />}
     </div>
   )
