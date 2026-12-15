@@ -5,7 +5,7 @@ import { auth, db, toDate } from '../firebase'
 import { SUPPORT_LINK } from '../config'
 import { Spinner } from '../ui'
 
-export default function Profile({ user, profile, onOpen, onEdit, onAdmin }) {
+export default function Profile({ user, profile, onOpen, onEdit, onAdmin, onEditPost }) {
   const [mine, setMine] = useState(null)
   const [notes, setNotes] = useState(null)
   useEffect(() => {
@@ -41,8 +41,8 @@ export default function Profile({ user, profile, onOpen, onEdit, onAdmin }) {
       <section className="space-y-2"><h3 className="font-extrabold">📦 My posts</h3>
         {mine === null ? <Spinner /> : mine.length ? mine.map((p) => (
           <div key={p.id} className="flex items-center gap-2"><button onClick={() => onOpen(p.id)} className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-left dark:border-white/10">
-            <span className="line-clamp-1 font-bold">{p.title}</span><span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold capitalize ${badge[p.status] || ''}`}>{p.status}</span>
-          </button><button aria-label="Delete" onClick={() => del(p)} className="rounded-xl border border-red-500/40 px-3 py-3 text-red-500">🗑</button></div>
+            <span className="line-clamp-1 font-bold">{p.title}</span><span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold capitalize ${badge[p.status] || ''}`}>{p.pendingEdit ? 'edit pending' : p.status}</span>
+          </button><button aria-label="Edit" onClick={() => onEditPost(p)} className="rounded-xl border border-slate-200 px-3 py-3 dark:border-white/10">✏️</button><button aria-label="Delete" onClick={() => del(p)} className="rounded-xl border border-red-500/40 px-3 py-3 text-red-500">🗑</button></div>
         )) : <p className="text-sm text-slate-500">You haven't posted yet.</p>}
       </section>
 
