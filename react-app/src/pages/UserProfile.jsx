@@ -3,7 +3,7 @@ import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firesto
 import { db, toDate } from '../firebase'
 import { Card, Empty, Spinner } from '../ui'
 
-export default function UserProfile({ uid, me, onOpen, onBack, onReport }) {
+export default function UserProfile({ uid, me, onOpen, onBack, onReport, onMessage }) {
   const [u, setU] = useState(undefined), [posts, setPosts] = useState(null)
   useEffect(() => {
     getDoc(doc(db, 'users', uid)).then((s) => setU(s.exists() ? s.data() : null)).catch(() => setU(null))
@@ -30,6 +30,7 @@ export default function UserProfile({ uid, me, onOpen, onBack, onReport }) {
               {joined && <p className="text-xs text-slate-500">Joined {joined.toLocaleDateString()}</p>}
               <div className="flex flex-wrap gap-2 pt-1">
                 {links.map(([k, v]) => <a key={k} href={/^https?:/i.test(v) ? v : `https://${v}`} target="_blank" rel="noreferrer" className="rounded-full border border-slate-200 px-3 py-1 text-xs font-bold capitalize dark:border-white/10">{k}</a>)}
+                {me && me.uid !== uid && <button onClick={() => onMessage({ id: uid, name: u.name, photo: u.photoURL })} className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-white">💬 Message</button>}
                 {me && me.uid !== uid && <button onClick={() => onReport({ type: 'user', id: uid, name: u.name })} className="rounded-full border border-red-500/40 px-3 py-1 text-xs font-bold text-red-500">🚩 Report</button>}
               </div>
             </div>
