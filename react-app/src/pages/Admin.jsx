@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { addDoc, collection, deleteDoc, doc, getDocs, limit, orderBy, query, serverTimestamp, Timestamp, updateDoc, where } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, Timestamp, updateDoc, where } from 'firebase/firestore'
 import { db, toDate } from '../firebase'
 import { Empty, Spinner } from '../ui'
 
@@ -11,12 +11,15 @@ export default function Admin({ user, profile, onOpen }) {
   const [posts, setPosts] = useState(null), [reports, setReports] = useState(null), [users, setUsers] = useState(null)
   const [reasons, setReasons] = useState({}), [busy, setBusy] = useState(''), [msg, setMsg] = useState('')
   const [q, setQ] = useState(''), [banFor, setBanFor] = useState(null), [dur, setDur] = useState(24), [banWhy, setBanWhy] = useState('')
+  const [edits, setEdits] = useState(null), [cfg, setCfg] = useState(null)
   if (profile?.role !== 'admin') return <Empty>Admins only.</Empty>
 
   const load = () => {
     getDocs(query(collection(db, 'posts'), where('status', '==', 'pending'), limit(50))).then((s) => setPosts(byDate(s.docs.map((d) => ({ id: d.id, ...d.data() }))))).catch((e) => { setMsg(e.message); setPosts([]) })
     getDocs(query(collection(db, 'reports'), where('status', '==', 'pending'), limit(50))).then((s) => setReports(byDate(s.docs.map((d) => ({ id: d.id, ...d.data() }))))).catch(() => setReports([]))
     getDocs(query(collection(db, 'users'), orderBy('joinDate', 'desc'), limit(150))).then((s) => setUsers(s.docs.map((d) => ({ id: d.id, ...d.data() })))).catch(() => setUsers([]))
+    getDocs(query(collection(db, 'posts'), where('status', '==', 'approved'), orderBy('createdAt', 'desc'), limit(200))).then((s) => setEdits(s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => x.pendingEdit))).catch(() => setEdits([]))
+    getDoc(doc(db, 'config', 'app')).then((s) => setCfg(s.exists() ? s.data() : {})).catch(() => setCfg({}))
   }
   useEffect(load, [])
 
@@ -57,13 +60,34 @@ export default function Admin({ user, profile, onOpen }) {
     setUsers((l) => l.map((x) => (x.id === u.id ? { ...x, banned: false, banUntil: null, banReason: null } : x)))
   })
 
+  const approveEdit = (p) => run(p.id, async () => {
+    const e = p.pendingEdit
+    await updateDoc(doc(db, 'posts', p.id), {
+      title: e.title ?? p.title, category: e.category ?? p.category, desc: e.desc ?? e.description ?? '', description: e.description ?? e.desc ?? '',
+      keywords: e.keywords || [], promoLink: e.promoLink || '', fileSize: e.fileSize || '', bussidVersion: e.bussidVersion || '',
+      filePasswordEnc: e.filePasswordEnc || null, filePassword: '', downloadLinks: e.downloadLinks || [], images: e.images || [],
+      pendingEdit: deleteField(), status: 'approved', updatedAt: serverTimestamp(),
+    })
+    if (p.authorId) await notify(p.authorId, '✅ Edit Approved', `Your changes to "${e.title || p.title}" are now live.`)
+    setEdits((l) => l.filter((x) => x.id !== p.id))
+  })
+  const rejectEdit = (p) => run(p.id, async () => {
+    await updateDoc(doc(db, 'posts', p.id), { pendingEdit: deleteField() })
+    if (p.authorId) await notify(p.authorId, '❌ Edit Rejected', `Your edit request for "${p.title}" was not approved.`)
+    setEdits((l) => l.filter((x) => x.id !== p.id))
+  })
+  const saveCfg = () => run('cfg', async () => {
+    await setDoc(doc(db, 'config', 'app'), { maintenance: !!cfg.maintenance, maintenanceMsg: (cfg.maintenanceMsg || '').slice(0, 300) }, { merge: true })
+    alert('Settings saved ✅')
+  })
+
   const shown = useMemo(() => { const s = q.trim().toLowerCase(); return (users || []).filter((u) => !s || `${u.name} ${u.email}`.toLowerCase().includes(s)).slice(0, 40) }, [users, q])
-  const tabs = [['posts', `Posts${posts ? ` (${posts.length})` : ''}`], ['reports', `Reports${reports ? ` (${reports.length})` : ''}`], ['users', 'Users']]
+  const tabs = [['posts', `Posts${posts ? ` (${posts.length})` : ''}`], ['edits', `Edits${edits ? ` (${edits.length})` : ''}`], ['reports', `Reports${reports ? ` (${reports.length})` : ''}`], ['users', 'Users'], ['settings', 'Settings']]
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h2 className="text-xl font-extrabold">🛡️ Admin</h2>
-      <div className="flex gap-2">{tabs.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`flex-1 rounded-full px-3 py-1.5 text-sm font-bold ${tab === k ? 'bg-accent text-white' : 'border border-slate-200 dark:border-white/10'}`}>{l}</button>)}</div>
+      <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]">{tabs.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-bold ${tab === k ? 'bg-accent text-white' : 'border border-slate-200 dark:border-white/10'}`}>{l}</button>)}</div>
       {msg && <p className="text-sm font-semibold text-red-500">{msg}</p>}
 
       {tab === 'posts' && (posts === null ? <Spinner /> : posts.length ? posts.map((p) => (
@@ -81,6 +105,32 @@ export default function Admin({ user, profile, onOpen }) {
           </div>
         </div>
       )) : <Empty>No pending posts 🎉</Empty>)}
+
+      {tab === 'edits' && (edits === null ? <Spinner /> : edits.length ? edits.map((p) => { const e = p.pendingEdit; return (
+        <div key={p.id} className="space-y-2 rounded-2xl border border-amber-500/40 p-4 text-sm">
+          <p className="text-xs font-bold text-amber-600">✏️ Edit request · {p.authorName}</p>
+          <Diff label="Title" a={p.title} b={e.title} />
+          <Diff label="Category" a={p.category} b={e.category} />
+          <Diff label="Description" a={p.description || p.desc} b={e.description || e.desc} />
+          <Diff label="File size" a={p.fileSize} b={e.fileSize} />
+          <Diff label="Keywords" a={(p.keywords || []).join(', ')} b={(e.keywords || []).join(', ')} />
+          <Diff label="Download links" a={(p.downloadLinks || []).map((l) => l.url).join('\n')} b={(e.downloadLinks || []).map((l) => l.url).join('\n')} />
+          {JSON.stringify(p.images) !== JSON.stringify(e.images) && <div className="flex gap-2 overflow-x-auto">{(e.images || []).map((u) => <img key={u} src={u} alt="" className="h-20 rounded-lg object-cover" />)}</div>}
+          <div className="flex gap-2">
+            <button disabled={busy === p.id} onClick={() => approveEdit(p)} className="btn btn-primary flex-1 disabled:opacity-50">✅ Approve</button>
+            <button disabled={busy === p.id} onClick={() => rejectEdit(p)} className="btn flex-1 border border-red-500/40 text-red-500 disabled:opacity-50">❌ Reject</button>
+          </div>
+          <button onClick={() => onOpen(p.id)} className="text-xs font-bold text-accent">Open live post →</button>
+        </div>) }) : <Empty>No edit requests.</Empty>)}
+
+      {tab === 'settings' && (cfg === null ? <Spinner /> : (
+        <div className="space-y-3 rounded-2xl border border-slate-200 p-4 dark:border-white/10">
+          <label className="flex items-center gap-3 font-bold"><input type="checkbox" className="h-5 w-5" checked={!!cfg.maintenance} onChange={(e) => setCfg({ ...cfg, maintenance: e.target.checked })} /> Maintenance mode</label>
+          <textarea className="inp min-h-20" placeholder="Maintenance message" maxLength={300} value={cfg.maintenanceMsg || ''} onChange={(e) => setCfg({ ...cfg, maintenanceMsg: e.target.value })} />
+          <button disabled={busy === 'cfg'} onClick={saveCfg} className="btn btn-primary w-full">Save settings</button>
+          <p className="text-xs text-slate-500">While maintenance is on, only admins can use the app.</p>
+        </div>
+      ))}
 
       {tab === 'reports' && (reports === null ? <Spinner /> : reports.length ? reports.map((r) => (
         <div key={r.id} className="space-y-1.5 rounded-2xl border border-slate-200 p-4 text-sm dark:border-white/10">
@@ -124,3 +174,7 @@ export default function Admin({ user, profile, onOpen }) {
     </div>
   )
 }
+
+const Diff = ({ label, a, b }) => ((a ?? '') === (b ?? '') ? null : (
+  <div className="rounded-lg bg-slate-50 p-2 dark:bg-navy-800"><p className="text-[11px] font-bold text-slate-500">{label}</p><p className="whitespace-pre-wrap break-all text-red-500 line-through">{String(a || '—')}</p><p className="whitespace-pre-wrap break-all text-emerald-500">{String(b || '—')}</p></div>
+))
