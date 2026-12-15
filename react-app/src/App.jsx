@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { doc, onSnapshot, serverTimestamp, updateDoc } from 'firebase/firestore'
+import { collection, doc, onSnapshot, query, serverTimestamp, updateDoc, where } from 'firebase/firestore'
 import { auth, db, toDate } from './firebase'
 import { SUPPORT_LINK } from './config'
 import { Screen, Spinner } from './ui'
@@ -14,6 +14,9 @@ import UserProfile from './pages/UserProfile'
 import Leaderboard from './pages/Leaderboard'
 import Admin from './pages/Admin'
 import ReportModal from './ReportModal'
+import Messages from './pages/Messages'
+import Chat from './pages/Chat'
+import Notifications from './pages/Notifications'
 
 function useStore(key, init) {
   const [v, set] = useState(() => { try { return JSON.parse(localStorage.getItem(key)) ?? init } catch { return init } })
@@ -41,6 +44,9 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false)
   const [viewUser, setViewUser] = useState(null)
   const [report, setReport] = useState(null)
+  const [chatWith, setChatWith] = useState(null)
+  const [unreadN, setUnreadN] = useState(0)
+  const [unreadM, setUnreadM] = useState(0)
   const online = useOnline(), install = useInstall()
 
   useEffect(() => { document.documentElement.classList.toggle('dark', dark); document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#081B2D' : '#ffffff') }, [dark])
@@ -54,10 +60,19 @@ export default function App() {
     return onSnapshot(ref, (s) => setProfile(s.exists() ? s.data() : {}), () => setProfile({}))
   }, [user?.uid])
 
+  useEffect(() => {
+    if (!user) { setUnreadN(0); setUnreadM(0); return }
+    const e = () => {}
+    const a = onSnapshot(query(collection(db, 'notifications'), where('userId', '==', user.uid), where('read', '==', false)), (s) => setUnreadN(s.size), e)
+    const b = onSnapshot(query(collection(db, 'chats'), where('participants', 'array-contains', user.uid)), (s) => setUnreadM(s.docs.filter((d) => { const c = d.data(); return c.lastSenderId && c.lastSenderId !== user.uid && c.unread?.[user.uid] }).length), e)
+    return () => { a(); b() }
+  }, [user?.uid])
+
   const isAdmin = profile?.role === 'admin'
   const banUntil = toDate(profile?.banUntil)
   const banned = profile?.banned && (!banUntil || banUntil > new Date())
   const needLogin = () => setAuthOpen(true)
+  const openChat = (o) => { setChatWith(o); setTab('chat') }
   const openUser = (uid) => { if (!uid) return; setOpen(null); setViewUser(uid); setTab('user') }
 
   if (user === undefined || maint === null) return <Spinner />
@@ -77,6 +92,10 @@ export default function App() {
           {!online && <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-500">Offline</span>}
           {install && <button onClick={install} className="btn btn-primary !py-2">Install</button>}
           {!user && <button onClick={needLogin} className="btn btn-primary !py-2">Sign in</button>}
+          {user && <>
+            <button onClick={() => setTab('msgs')} aria-label="Messages" className="relative grid h-9 w-9 place-items-center rounded-xl border border-slate-200 dark:border-white/10">💬{unreadM > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-red-500" />}</button>
+            <button onClick={() => setTab('notifs')} aria-label="Notifications" className="relative grid h-9 w-9 place-items-center rounded-xl border border-slate-200 dark:border-white/10">🔔{unreadN > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{unreadN}</span>}</button>
+          </>}
           <button onClick={() => setDark(!dark)} aria-label="Toggle theme" className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 hover:bg-slate-100 dark:border-white/10 dark:hover:bg-white/10">{dark ? '☀️' : '🌙'}</button>
         </div>
       </header>
@@ -86,8 +105,11 @@ export default function App() {
           : tab === 'me' && user ? <Profile user={user} profile={profile} onOpen={setOpen} onEdit={() => setTab('edit')} onAdmin={() => setTab('admin')} />
           : tab === 'edit' && user ? <EditProfile user={user} profile={profile} onDone={() => setTab('me')} />
           : tab === 'admin' && user ? <Admin user={user} profile={profile} onOpen={setOpen} />
+          : tab === 'msgs' && user ? <Messages user={user} onChat={openChat} />
+          : tab === 'chat' && user && chatWith ? <Chat key={chatWith.id} user={user} profile={profile} other={chatWith} onBack={() => setTab('msgs')} />
+          : tab === 'notifs' && user ? <Notifications user={user} />
           : tab === 'top' ? <Leaderboard onUser={openUser} />
-          : tab === 'user' && viewUser ? <UserProfile key={viewUser} uid={viewUser} me={user} onOpen={setOpen} onBack={() => setTab('home')} onReport={setReport} />
+          : tab === 'user' && viewUser ? <UserProfile key={viewUser} uid={viewUser} me={user} onOpen={setOpen} onBack={() => setTab('home')} onReport={setReport} onMessage={openChat} />
           : tab === 'saved' && user ? <Feed key="saved" mode="saved" user={user} onOpen={setOpen} needLogin={needLogin} />
           : <Feed key="home" mode="home" user={user} onOpen={setOpen} needLogin={needLogin} />}
       </main>
