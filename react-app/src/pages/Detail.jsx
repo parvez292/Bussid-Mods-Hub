@@ -21,6 +21,10 @@ export default function Detail({ id, user, onClose, onReport, onUser }) {
 
   const dl = (url) => { updateDoc(doc(db, 'posts', id), { downloads: increment(1) }).catch(() => {}); window.open(url, '_blank', 'noopener') }
   const date = p && toDate(p.createdAt)
+  const share = async () => {
+    const url = `${location.origin}${location.pathname}?post=${id}`
+    try { if (navigator.share) await navigator.share({ title: p?.title, url }); else { await navigator.clipboard.writeText(url); alert('Link copied!') } } catch { /* cancelled */ }
+  }
 
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center" onClick={onClose}>
@@ -42,6 +46,7 @@ export default function Detail({ id, user, onClose, onReport, onUser }) {
               {p.keywords?.length > 0 && <div className="flex flex-wrap gap-1.5">{p.keywords.map((k) => <span key={k} className="rounded-full border border-slate-200 px-2 py-0.5 text-xs dark:border-white/10">#{k}</span>)}</div>}
               <div className="space-y-2 pt-2">
                 {(p.downloadLinks || []).map((l, i) => <button key={i} onClick={() => dl(l.url)} className="btn btn-primary w-full">⬇ {l.platform || `Download ${i + 1}`}</button>)}
+                <button onClick={share} className="btn w-full border border-slate-200 dark:border-white/10">🔗 Share</button>
                 {user && <button onClick={() => onReport({ type: 'post', id: p.id, title: p.title, authorId: p.authorId, authorName: p.authorName })} className="btn w-full border border-slate-200 dark:border-white/10">🚩 Report</button>}
                 <button onClick={onClose} className="btn w-full border border-slate-200 dark:border-white/10">Close</button>
               </div>
