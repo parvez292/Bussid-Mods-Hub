@@ -1,18 +1,26 @@
 import { useState } from 'react'
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore'
+import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { db, uploadImage } from '../firebase'
 import { CATS } from '../config'
 
 const MAX_LINKS = 4, MAX_IMAGES = 5
 const blank = { title: '', category: '', desc: '', keywords: '', promoLink: '', sizeVal: '', sizeUnit: 'MB', version: '' }
 
-export default function Create({ user, profile, onDone }) {
-  const [f, setF] = useState(blank)
-  const [links, setLinks] = useState([{ platform: '', url: '' }])
+// editPost: when set, the form edits that post (approved posts go to admin review as `pendingEdit`)
+export default function Create({ user, profile, editPost, onDone }) {
+  const sz = (editPost?.fileSize || '').split(' ')
+  const [f, setF] = useState(editPost ? {
+    title: editPost.title || '', category: editPost.category || '', desc: editPost.description || editPost.desc || '',
+    keywords: (editPost.keywords || []).join(', '), promoLink: editPost.promoLink || '',
+    sizeVal: sz[0] || '', sizeUnit: ['KB', 'MB', 'GB'].includes(sz[1]) ? sz[1] : 'MB', version: editPost.bussidVersion || '',
+  } : blank)
+  const [links, setLinks] = useState(editPost?.downloadLinks?.length ? editPost.downloadLinks.map((l) => ({ platform: l.platform || '', url: l.url || '' })) : [{ platform: '', url: '' }])
+  const [kept, setKept] = useState(editPost?.images || [])
   const [files, setFiles] = useState([])
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const setLink = (i, k, v) => setLinks(links.map((l, j) => (j === i ? { ...l, [k]: v } : l)))
+  const room = MAX_IMAGES - kept.length
 
   const submit = async (e) => {
     e.preventDefault(); setErr('')
@@ -22,31 +30,38 @@ export default function Create({ user, profile, onDone }) {
     if (!f.category) return setErr('Please choose a category.')
     if (desc.length < 10) return setErr('Description is too short.')
     if (!dl.length || dl.some((l) => !/^https?:\/\//i.test(l.url))) return setErr('Add at least one valid download link (https://…).')
-    if (!files.length) return setErr('Add at least one screenshot.')
+    if (!kept.length && !files.length) return setErr('Add at least one screenshot.')
     setBusy(true)
     try {
-      const images = []
-      for (const file of files) images.push(await uploadImage(file))
-      await addDoc(collection(db, 'posts'), {
+      const images = [...kept]
+      for (const file of files.slice(0, Math.max(room, 0))) images.push(await uploadImage(file))
+      const common = {
         title, category: f.category, desc, description: desc,
         keywords: f.keywords ? f.keywords.split(',').map((k) => k.trim()).filter(Boolean) : [],
-        promoLink: f.promoLink.trim(), filePasswordEnc: null, filePassword: '',
-        fileSize: f.sizeVal ? `${f.sizeVal} ${f.sizeUnit}` : '', bussidVersion: f.version.trim(),
+        promoLink: f.promoLink.trim(), fileSize: f.sizeVal ? `${f.sizeVal} ${f.sizeUnit}` : '', bussidVersion: f.version.trim(),
         images, downloadLinks: dl,
-        authorId: user.uid, authorName: profile?.name || user.displayName || 'Unknown',
-        authorPhoto: profile?.photoURL || profile?.photo || '', authorBadge: profile?.badge || 'newbie',
-        status: 'pending', views: 0, likes: 0, downloads: 0,
-        createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-      })
-      setF(blank); setLinks([{ platform: '', url: '' }]); setFiles([])
+      }
+      if (editPost) {
+        const ref = doc(db, 'posts', editPost.id)
+        if (editPost.status === 'approved') await updateDoc(ref, { pendingEdit: { ...common, filePasswordEnc: editPost.filePasswordEnc ?? null } })
+        else await updateDoc(ref, { ...common, updatedAt: serverTimestamp(), ...(editPost.status === 'rejected' ? { status: 'pending', resubmittedAt: serverTimestamp() } : {}) })
+      } else {
+        await addDoc(collection(db, 'posts'), {
+          ...common, filePasswordEnc: null, filePassword: '',
+          authorId: user.uid, authorName: profile?.name || user.displayName || 'Unknown',
+          authorPhoto: profile?.photoURL || profile?.photo || '', authorBadge: profile?.badge || 'newbie',
+          status: 'pending', views: 0, likes: 0, downloads: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+        })
+        setF(blank); setLinks([{ platform: '', url: '' }]); setFiles([])
+      }
       onDone()
     } catch (e2) { setErr(e2.message) } finally { setBusy(false) }
   }
 
   return (
     <form onSubmit={submit} className="rise mx-auto max-w-lg space-y-3">
-      <h2 className="text-xl font-extrabold">Upload a mod</h2>
-      <p className="text-xs text-slate-500">Your post is reviewed by an admin before it appears publicly.</p>
+      <h2 className="text-xl font-extrabold">{editPost ? 'Edit mod' : 'Upload a mod'}</h2>
+      <p className="text-xs text-slate-500">{editPost?.status === 'approved' ? 'Your changes will be sent to an admin for approval. The live post stays unchanged until then.' : 'Your post is reviewed by an admin before it appears publicly.'}</p>
       <input className="inp" placeholder="Title" value={f.title} onChange={set('title')} maxLength={80} />
       <select className="inp" value={f.category} onChange={set('category')}><option value="">— Select category —</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
       <textarea className="inp min-h-28" placeholder="Description" value={f.desc} onChange={set('desc')} />
@@ -66,12 +81,20 @@ export default function Create({ user, profile, onDone }) {
       </div>
       <input className="inp" placeholder="BUSSID version (optional)" value={f.version} onChange={set('version')} />
       <input className="inp" placeholder="Promo link (optional)" value={f.promoLink} onChange={set('promoLink')} />
-      <label className="block text-sm font-bold">Screenshots (max {MAX_IMAGES})
-        <input className="mt-1 block w-full text-sm" type="file" accept="image/*" multiple onChange={(e) => setFiles([...e.target.files].slice(0, MAX_IMAGES))} />
-      </label>
-      {files.length > 0 && <p className="text-xs text-slate-500">{files.length} image(s) selected</p>}
+      {kept.length > 0 && (
+        <div className="flex flex-wrap gap-2">{kept.map((u) => (
+          <div key={u} className="relative"><img src={u} alt="" className="h-20 w-20 rounded-lg object-cover" /><button type="button" onClick={() => setKept(kept.filter((x) => x !== u))} className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-red-500 text-[11px] text-white">✕</button></div>
+        ))}</div>
+      )}
+      {room > 0 && <label className="block text-sm font-bold">Add screenshots (up to {room} more)
+        <input className="mt-1 block w-full text-sm" type="file" accept="image/*" multiple onChange={(e) => setFiles([...e.target.files].slice(0, room))} />
+      </label>}
+      {files.length > 0 && <p className="text-xs text-slate-500">{files.length} new image(s) selected</p>}
       {err && <p className="text-sm font-semibold text-red-500">{err}</p>}
-      <button disabled={busy} className="btn btn-primary w-full disabled:opacity-60">{busy ? 'Uploading…' : 'Submit for review'}</button>
+      <div className="flex gap-2">
+        {editPost && <button type="button" onClick={onDone} className="btn flex-1 border border-slate-200 dark:border-white/10">Cancel</button>}
+        <button disabled={busy} className="btn btn-primary flex-1 disabled:opacity-60">{busy ? 'Saving…' : editPost ? 'Save changes' : 'Submit for review'}</button>
+      </div>
     </form>
   )
 }
