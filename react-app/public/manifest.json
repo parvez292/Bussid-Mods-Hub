@@ -1,0 +1,21 @@
+{
+  "name": "BUSSID Mods Hub",
+  "short_name": "Bussid Mods Hub",
+  "description": "Skins, car mods, road mods, templates and more for Bus Simulator Indonesia.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#081B2D",
+  "theme_color": "#081B2D",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "192x192 512x512 any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/maskable.svg", "sizes": "192x192 512x512 any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Favorites", "short_name": "Favorites", "url": "./?tab=favs", "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }] },
+    { "name": "Upload a mod", "short_name": "Upload", "url": "./?tab=create", "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+  ]
+}
