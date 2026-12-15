@@ -3,7 +3,7 @@ import { doc, getDoc, increment, updateDoc } from 'firebase/firestore'
 import { db, toDate } from '../firebase'
 import { Spinner } from '../ui'
 
-export default function Detail({ id, user, onClose }) {
+export default function Detail({ id, user, onClose, onReport, onUser }) {
   const [p, setP] = useState(undefined)
   useEffect(() => {
     let live = true
@@ -37,11 +37,12 @@ export default function Detail({ id, user, onClose }) {
             <div className="space-y-3 p-5">
               <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-bold text-accent">{p.category}</span>
               <h2 className="text-xl font-extrabold">{p.title}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">by {p.authorName || 'Unknown'}{date ? ` · ${date.toLocaleDateString()}` : ''}{p.fileSize ? ` · ${p.fileSize}` : ''}{p.bussidVersion ? ` · v${p.bussidVersion}` : ''}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">by <button onClick={() => p.authorId && onUser(p.authorId)} className="font-bold text-accent">{p.authorName || 'Unknown'}</button>{date ? ` · ${date.toLocaleDateString()}` : ''}{p.fileSize ? ` · ${p.fileSize}` : ''}{p.bussidVersion ? ` · v${p.bussidVersion}` : ''}</p>
               <p className="whitespace-pre-wrap text-sm leading-relaxed">{p.description || p.desc}</p>
               {p.keywords?.length > 0 && <div className="flex flex-wrap gap-1.5">{p.keywords.map((k) => <span key={k} className="rounded-full border border-slate-200 px-2 py-0.5 text-xs dark:border-white/10">#{k}</span>)}</div>}
               <div className="space-y-2 pt-2">
                 {(p.downloadLinks || []).map((l, i) => <button key={i} onClick={() => dl(l.url)} className="btn btn-primary w-full">⬇ {l.platform || `Download ${i + 1}`}</button>)}
+                {user && <button onClick={() => onReport({ type: 'post', id: p.id, title: p.title, authorId: p.authorId, authorName: p.authorName })} className="btn w-full border border-slate-200 dark:border-white/10">🚩 Report</button>}
                 <button onClick={onClose} className="btn w-full border border-slate-200 dark:border-white/10">Close</button>
               </div>
             </div>
