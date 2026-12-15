@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { collection, doc, getDocs, limit, orderBy, query, updateDoc, where } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDocs, limit, orderBy, query, updateDoc, where } from 'firebase/firestore'
 import { signOut } from 'firebase/auth'
 import { auth, db, toDate } from '../firebase'
 import { SUPPORT_LINK } from '../config'
@@ -16,6 +16,7 @@ export default function Profile({ user, profile, onOpen, onEdit, onAdmin }) {
   }, [user.uid])
 
   const read = async (n) => { if (n.read) return; setNotes((l) => l.map((x) => x.id === n.id ? { ...x, read: true } : x)); updateDoc(doc(db, 'notifications', n.id), { read: true }).catch(() => {}) }
+  const del = async (post) => { if (!confirm('Delete this post permanently?')) return; try { await deleteDoc(doc(db, 'posts', post.id)); setMine((l) => l.filter((x) => x.id !== post.id)) } catch (e) { alert(e.message) } }
   const badge = { pending: 'bg-amber-500/15 text-amber-500', approved: 'bg-emerald-500/15 text-emerald-500', rejected: 'bg-red-500/15 text-red-500' }
 
   return (
@@ -39,9 +40,9 @@ export default function Profile({ user, profile, onOpen, onEdit, onAdmin }) {
 
       <section className="space-y-2"><h3 className="font-extrabold">📦 My posts</h3>
         {mine === null ? <Spinner /> : mine.length ? mine.map((p) => (
-          <button key={p.id} onClick={() => onOpen(p.id)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-left dark:border-white/10">
+          <div key={p.id} className="flex items-center gap-2"><button onClick={() => onOpen(p.id)} className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-left dark:border-white/10">
             <span className="line-clamp-1 font-bold">{p.title}</span><span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold capitalize ${badge[p.status] || ''}`}>{p.status}</span>
-          </button>
+          </button><button aria-label="Delete" onClick={() => del(p)} className="rounded-xl border border-red-500/40 px-3 py-3 text-red-500">🗑</button></div>
         )) : <p className="text-sm text-slate-500">You haven't posted yet.</p>}
       </section>
 
