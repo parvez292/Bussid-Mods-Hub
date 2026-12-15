@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-navy-950 dark:text-slate-100; -webkit-tap-highlight-color: transparent; }
+
+@layer components {
+  .inp { @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/30 dark:border-white/10 dark:bg-navy-900; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition active:scale-95; }
+  .btn-primary { @apply bg-gradient-to-r from-accent to-accent-soft text-white shadow-glow hover:brightness-110; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise .35s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
