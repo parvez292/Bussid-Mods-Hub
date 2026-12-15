@@ -5,7 +5,7 @@ import { auth, db, toDate } from '../firebase'
 import { SUPPORT_LINK } from '../config'
 import { Spinner } from '../ui'
 
-export default function Profile({ user, profile, onOpen }) {
+export default function Profile({ user, profile, onOpen, onEdit, onAdmin }) {
   const [mine, setMine] = useState(null)
   const [notes, setNotes] = useState(null)
   useEffect(() => {
@@ -25,6 +25,8 @@ export default function Profile({ user, profile, onOpen }) {
         <div className="min-w-0 flex-1"><h2 className="truncate text-lg font-extrabold">{profile?.name || user.displayName || 'User'}</h2><p className="truncate text-xs text-slate-500">{user.email}</p>
           <span className="mt-1 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-bold capitalize text-accent">{profile?.role === 'admin' ? 'Admin' : profile?.badge || 'newbie'}</span></div>
       </div>
+
+      <div className="flex gap-2"><button onClick={onEdit} className="btn flex-1 border border-slate-200 dark:border-white/10">✏️ Edit profile</button>{profile?.role === 'admin' && <button onClick={onAdmin} className="btn btn-primary flex-1">🛡️ Admin</button>}</div>
 
       <section className="space-y-2"><h3 className="font-extrabold">🔔 Notifications</h3>
         {notes === null ? <Spinner /> : notes.length ? notes.map((n) => (
