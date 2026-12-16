@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { collection, getDocs, limit, orderBy, query, Timestamp, where } from 'firebase/firestore'
 import { db } from '../firebase'
 import { Empty, Spinner } from '../ui'
+import { t } from '../i18n'
 
 const PERIODS = [['w', 'This week', 7], ['m', 'This month', 30], ['a', 'All time', 0]]
 
@@ -10,7 +11,7 @@ export default function Leaderboard({ onUser }) {
   useEffect(() => {
     setPosts(null)
     const days = PERIODS.find((x) => x[0] === p)[2]
-    const c = [where('status', '==', 'approved')]
+    const c = [where('status', '==', t('approved'))]
     if (days) c.push(where('createdAt', '>=', Timestamp.fromDate(new Date(Date.now() - days * 864e5))))
     getDocs(query(collection(db, 'posts'), ...c, orderBy('createdAt', 'desc'), limit(300)))
       .then((s) => setPosts(s.docs.map((d) => d.data()))).catch(() => setPosts([]))
@@ -28,15 +29,15 @@ export default function Leaderboard({ onUser }) {
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
-      <h2 className="text-xl font-extrabold">🏆 Top creators</h2>
-      <div className="flex gap-2">{PERIODS.map(([k, label]) => <button key={k} onClick={() => setP(k)} className={`flex-1 rounded-full px-3 py-1.5 text-sm font-bold ${p === k ? 'bg-accent text-white' : 'border border-slate-200 dark:border-white/10'}`}>{label}</button>)}</div>
+      <h2 className="text-xl font-extrabold">{t("🏆 Top creators")}</h2>
+      <div className="flex gap-2">{PERIODS.map(([k, label]) => <button key={k} onClick={() => setP(k)} className={`flex-1 rounded-full px-3 py-1.5 text-sm font-bold ${p === k ? 'bg-accent text-white' : 'border border-slate-200 dark:border-white/10'}`}>{t(label)}</button>)}</div>
       {posts === null ? <Spinner /> : rows.length ? rows.map((r, i) => (
         <button key={r.uid} onClick={() => onUser(r.uid)} className="flex w-full items-center gap-3 rounded-xl border border-slate-200 p-3 text-left dark:border-white/10">
           <span className="w-7 text-center text-lg font-extrabold">{['🥇', '🥈', '🥉'][i] || i + 1}</span>
           {r.photo ? <img src={r.photo} alt="" className="h-10 w-10 rounded-full object-cover" /> : <div className="grid h-10 w-10 place-items-center rounded-full bg-accent/15">👤</div>}
           <div className="min-w-0 flex-1"><p className="truncate font-bold">{r.name}</p><p className="text-xs text-slate-500">{r.posts} mods · ⬇ {r.downloads}</p></div>
         </button>
-      )) : <Empty>No data for this period.</Empty>}
+      )) : <Empty>{t("No data for this period.")}</Empty>}
     </div>
   )
 }
