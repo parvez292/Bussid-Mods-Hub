@@ -18,6 +18,8 @@ import Messages from './pages/Messages'
 import Chat from './pages/Chat'
 import Notifications from './pages/Notifications'
 import Snow from './Snow'
+import { getLang, setLang } from './i18n'
+import { t } from './i18n'
 
 function useStore(key, init) {
   const [v, set] = useState(() => { try { return JSON.parse(localStorage.getItem(key)) ?? init } catch { return init } })
@@ -43,6 +45,8 @@ export default function App() {
   const [tab, setTab] = useState(() => new URLSearchParams(location.search).get('tab') || 'home')
   const [open, setOpen] = useState(() => new URLSearchParams(location.search).get('post'))
   const [editPost, setEditPost] = useState(null)
+  const [lang, setLangState] = useState(getLang())
+  const toggleLang = () => { const n = lang === 'bn' ? 'en' : 'bn'; setLang(n); setLangState(n) }
   const [snow, setSnow] = useStore('bmh-snow', false)
   const [authOpen, setAuthOpen] = useState(false)
   const [viewUser, setViewUser] = useState(null)
@@ -79,12 +83,12 @@ export default function App() {
   const openUser = (uid) => { if (!uid) return; setOpen(null); setViewUser(uid); setTab('user') }
 
   if (user === undefined || maint === null) return <Spinner />
-  if (maint.maintenance && !isAdmin) return <Screen icon="🛠️" title="Under Maintenance">{maint.maintenanceMsg || 'We are upgrading BUSSID Mods Hub. Please check back soon!'}</Screen>
+  if (maint.maintenance && !isAdmin) return <Screen icon="🛠️" title="Under Maintenance">{maint.maintenanceMsg || t('We are upgrading BUSSID Mods Hub. Please check back soon!')}</Screen>
   if (user && profile === null) return <Spinner />
-  if (banned) return <Screen icon="🚫" title="Account Banned">{profile.banReason || 'Your account has been suspended.'}<div className="mt-4 flex justify-center gap-2"><a className="btn border border-slate-200 dark:border-white/10" href={SUPPORT_LINK}>Contact support</a><button className="btn border border-red-500/40 text-red-500" onClick={() => auth.signOut()}>Sign out</button></div></Screen>
+  if (banned) return <Screen icon="🚫" title="Account Banned">{profile.banReason || t('Your account has been suspended.')}<div className="mt-4 flex justify-center gap-2"><a className="btn border border-slate-200 dark:border-white/10" href={SUPPORT_LINK}>{t("Contact support")}</a><button className="btn border border-red-500/40 text-red-500" onClick={() => auth.signOut()}>{t("Sign out")}</button></div></Screen>
 
   const go = (k) => { if ((k === 'create' || k === 'saved' || k === 'me') && !user) return needLogin(); setTab(k) }
-  const nav = [['home', '🏠', 'Home'], ['top', '🏆', 'Top'], ['create', '➕', 'Upload'], ['saved', '🔖', 'Saved'], ['me', '👤', 'Profile']]
+  const nav = [['home', '🏠', t('Home')], ['top', '🏆', t('Top')], ['create', '➕', t('Upload')], ['saved', '🔖', t('Saved')], ['me', '👤', t('Profile')]]
 
   return (
     <div className="flex min-h-full flex-col">
@@ -92,13 +96,14 @@ export default function App() {
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
           <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-soft text-lg shadow-glow">🚌</div>
           <h1 className="min-w-0 flex-1 truncate text-lg font-extrabold tracking-tight">BUSSID <span className="text-accent">Mods</span> Hub</h1>
-          {!online && <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-500">Offline</span>}
-          {install && <button onClick={install} className="btn btn-primary !py-2">Install</button>}
-          {!user && <button onClick={needLogin} className="btn btn-primary !py-2">Sign in</button>}
+          {!online && <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-500">{t("Offline")}</span>}
+          {install && <button onClick={install} className="btn btn-primary !py-2">{t("Install")}</button>}
+          {!user && <button onClick={needLogin} className="btn btn-primary !py-2">{t("Sign in")}</button>}
           {user && <>
             <button onClick={() => setTab('msgs')} aria-label="Messages" className="relative grid h-9 w-9 place-items-center rounded-xl border border-slate-200 dark:border-white/10">💬{unreadM > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-red-500" />}</button>
             <button onClick={() => setTab('notifs')} aria-label="Notifications" className="relative grid h-9 w-9 place-items-center rounded-xl border border-slate-200 dark:border-white/10">🔔{unreadN > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{unreadN}</span>}</button>
           </>}
+          <button onClick={toggleLang} aria-label="Language" className="grid h-9 min-w-9 place-items-center rounded-xl border border-slate-200 px-1.5 text-xs font-extrabold dark:border-white/10">{lang === 'bn' ? 'EN' : 'বাং'}</button>
           <button onClick={() => setSnow(!snow)} aria-label="Snow" className={`grid h-9 w-9 place-items-center rounded-xl border dark:border-white/10 ${snow ? 'border-accent bg-accent/10' : 'border-slate-200'}`}>❄️</button>
           <button onClick={() => setDark(!dark)} aria-label="Toggle theme" className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 hover:bg-slate-100 dark:border-white/10 dark:hover:bg-white/10">{dark ? '☀️' : '🌙'}</button>
         </div>
@@ -121,7 +126,7 @@ export default function App() {
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-white/10 dark:bg-navy-950/90">
         <div className="mx-auto flex max-w-md">
-          {nav.map(([k, ico, label]) => <button key={k} onClick={() => go(k)} className={`flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs font-bold transition ${tab === k ? 'text-accent' : 'text-slate-500'}`}><span className="text-xl">{ico}</span>{label}</button>)}
+          {nav.map(([k, ico, label]) => <button key={k} onClick={() => go(k)} className={`flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs font-bold transition ${tab === k ? 'text-accent' : 'text-slate-500'}`}><span className="text-xl">{ico}</span>{t(label)}</button>)}
         </div>
       </nav>
 
