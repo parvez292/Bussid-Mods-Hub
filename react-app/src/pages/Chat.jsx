@@ -35,12 +35,12 @@ export default function Chat({ user, profile, other, onBack }) {
 
   const send = async (e) => {
     e.preventDefault()
-    const t = text.trim()
-    if (!t || iBlocked || blockedMe) return
+    const body = text.trim()
+    if (!body || iBlocked || blockedMe) return
     setText(''); setErr('')
     try {
-      await addDoc(collection(chatRef, 'messages'), { text: t, senderId: user.uid, senderName: profile?.name || '', createdAt: serverTimestamp() })
-      await updateDoc(chatRef, { lastMessage: t, lastSenderId: user.uid, updatedAt: serverTimestamp(), [`unread.${other.id}`]: true })
+      await addDoc(collection(chatRef, 'messages'), { text: body, senderId: user.uid, senderName: profile?.name || '', createdAt: serverTimestamp() })
+      await updateDoc(chatRef, { lastMessage: body, lastSenderId: user.uid, updatedAt: serverTimestamp(), [`unread.${other.id}`]: true })
     } catch (e2) { setErr(t('Failed to send:') + ' ' + e2.message) }
   }
   const toggleBlock = async () => {
