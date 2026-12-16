@@ -1,3 +1,4 @@
+import { t } from './i18n'
 export const hue = (s = '') => [...s].reduce((a, c) => a + c.charCodeAt(0), 0) % 360
 
 export const Cover = ({ p, className = '' }) =>
