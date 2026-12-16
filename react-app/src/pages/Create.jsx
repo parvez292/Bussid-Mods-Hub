@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { db, uploadImage } from '../firebase'
 import { CATS } from '../config'
+import { t } from '../i18n'
 
 const MAX_LINKS = 4, MAX_IMAGES = 5
 const blank = { title: '', category: '', desc: '', keywords: '', promoLink: '', sizeVal: '', sizeUnit: 'MB', version: '' }
@@ -26,11 +27,11 @@ export default function Create({ user, profile, editPost, onDone }) {
     e.preventDefault(); setErr('')
     const title = f.title.trim(), desc = f.desc.trim()
     const dl = links.map((l) => ({ platform: l.platform.trim(), url: l.url.trim() })).filter((l) => l.url)
-    if (title.length < 4) return setErr('Title must be at least 4 characters.')
-    if (!f.category) return setErr('Please choose a category.')
-    if (desc.length < 10) return setErr('Description is too short.')
-    if (!dl.length || dl.some((l) => !/^https?:\/\//i.test(l.url))) return setErr('Add at least one valid download link (https://…).')
-    if (!kept.length && !files.length) return setErr('Add at least one screenshot.')
+    if (title.length < 4) return setErr(t(t('Title must be at least 4 characters.')))
+    if (!f.category) return setErr(t(t('Please choose a category.')))
+    if (desc.length < 10) return setErr(t(t('Description is too short.')))
+    if (!dl.length || dl.some((l) => !/^https?:\/\//i.test(l.url))) return setErr(t('Add at least one valid download link (https://…).'))
+    if (!kept.length && !files.length) return setErr(t(t('Add at least one screenshot.')))
     setBusy(true)
     try {
       const images = [...kept]
@@ -43,14 +44,14 @@ export default function Create({ user, profile, editPost, onDone }) {
       }
       if (editPost) {
         const ref = doc(db, 'posts', editPost.id)
-        if (editPost.status === 'approved') await updateDoc(ref, { pendingEdit: { ...common, filePasswordEnc: editPost.filePasswordEnc ?? null } })
-        else await updateDoc(ref, { ...common, updatedAt: serverTimestamp(), ...(editPost.status === 'rejected' ? { status: 'pending', resubmittedAt: serverTimestamp() } : {}) })
+        if (editPost.status === t('approved')) await updateDoc(ref, { pendingEdit: { ...common, filePasswordEnc: editPost.filePasswordEnc ?? null } })
+        else await updateDoc(ref, { ...common, updatedAt: serverTimestamp(), ...(editPost.status === t('rejected') ? { status: t('pending'), resubmittedAt: serverTimestamp() } : {}) })
       } else {
         await addDoc(collection(db, 'posts'), {
           ...common, filePasswordEnc: null, filePassword: '',
           authorId: user.uid, authorName: profile?.name || user.displayName || 'Unknown',
           authorPhoto: profile?.photoURL || profile?.photo || '', authorBadge: profile?.badge || 'newbie',
-          status: 'pending', views: 0, likes: 0, downloads: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+          status: t('pending'), views: 0, likes: 0, downloads: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
         })
         setF(blank); setLinks([{ platform: '', url: '' }]); setFiles([])
       }
@@ -60,23 +61,23 @@ export default function Create({ user, profile, editPost, onDone }) {
 
   return (
     <form onSubmit={submit} className="rise mx-auto max-w-lg space-y-3">
-      <h2 className="text-xl font-extrabold">{editPost ? 'Edit mod' : 'Upload a mod'}</h2>
-      <p className="text-xs text-slate-500">{editPost?.status === 'approved' ? 'Your changes will be sent to an admin for approval. The live post stays unchanged until then.' : 'Your post is reviewed by an admin before it appears publicly.'}</p>
-      <input className="inp" placeholder="Title" value={f.title} onChange={set('title')} maxLength={80} />
-      <select className="inp" value={f.category} onChange={set('category')}><option value="">— Select category —</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
-      <textarea className="inp min-h-28" placeholder="Description" value={f.desc} onChange={set('desc')} />
+      <h2 className="text-xl font-extrabold">{editPost ? t('Edit mod') : t('Upload a mod')}</h2>
+      <p className="text-xs text-slate-500">{editPost?.status === t('approved') ? t('Your changes will be sent to an admin for approval. The live post stays unchanged until then.') : t('Your post is reviewed by an admin before it appears publicly.')}</p>
+      <input className="inp" placeholder={t("Title")} value={f.title} onChange={set('title')} maxLength={80} />
+      <select className="inp" value={f.category} onChange={set('category')}><option value="">{t("— Select category —")}</option>{CATS.map((c) => <option key={c} value={c}>{t(c)}</option>)}</select>
+      <textarea className="inp min-h-28" placeholder={t("Description")} value={f.desc} onChange={set('desc')} />
       <input className="inp" placeholder="Keywords (comma separated)" value={f.keywords} onChange={set('keywords')} />
       <div className="space-y-2">
         {links.map((l, i) => (
           <div key={i} className="flex gap-2">
-            <input className="inp !w-2/5" placeholder="Platform" value={l.platform} onChange={(e) => setLink(i, 'platform', e.target.value)} />
+            <input className="inp !w-2/5" placeholder={t("Platform")} value={l.platform} onChange={(e) => setLink(i, 'platform', e.target.value)} />
             <input className="inp" placeholder="https://…" inputMode="url" value={l.url} onChange={(e) => setLink(i, 'url', e.target.value)} />
           </div>
         ))}
-        {links.length < MAX_LINKS && <button type="button" onClick={() => setLinks([...links, { platform: '', url: '' }])} className="text-sm font-bold text-accent">+ Add link</button>}
+        {links.length < MAX_LINKS && <button type="button" onClick={() => setLinks([...links, { platform: '', url: '' }])} className="text-sm font-bold text-accent">{t("+ Add link")}</button>}
       </div>
       <div className="flex gap-2">
-        <input className="inp" type="number" min="0" placeholder="File size" value={f.sizeVal} onChange={set('sizeVal')} />
+        <input className="inp" type="number" min="0" placeholder={t("File size")} value={f.sizeVal} onChange={set('sizeVal')} />
         <select className="inp !w-28" value={f.sizeUnit} onChange={set('sizeUnit')}><option>KB</option><option>MB</option><option>GB</option></select>
       </div>
       <input className="inp" placeholder="BUSSID version (optional)" value={f.version} onChange={set('version')} />
@@ -86,14 +87,14 @@ export default function Create({ user, profile, editPost, onDone }) {
           <div key={u} className="relative"><img src={u} alt="" className="h-20 w-20 rounded-lg object-cover" /><button type="button" onClick={() => setKept(kept.filter((x) => x !== u))} className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-red-500 text-[11px] text-white">✕</button></div>
         ))}</div>
       )}
-      {room > 0 && <label className="block text-sm font-bold">Add screenshots (up to {room} more)
+      {room > 0 && <label className="block text-sm font-bold">{t('Add screenshots')} ({room} {t('more')})
         <input className="mt-1 block w-full text-sm" type="file" accept="image/*" multiple onChange={(e) => setFiles([...e.target.files].slice(0, room))} />
       </label>}
-      {files.length > 0 && <p className="text-xs text-slate-500">{files.length} new image(s) selected</p>}
+      {files.length > 0 && <p className="text-xs text-slate-500">{files.length} {t('new image(s) selected')}</p>}
       {err && <p className="text-sm font-semibold text-red-500">{err}</p>}
       <div className="flex gap-2">
-        {editPost && <button type="button" onClick={onDone} className="btn flex-1 border border-slate-200 dark:border-white/10">Cancel</button>}
-        <button disabled={busy} className="btn btn-primary flex-1 disabled:opacity-60">{busy ? 'Saving…' : editPost ? 'Save changes' : 'Submit for review'}</button>
+        {editPost && <button type="button" onClick={onDone} className="btn flex-1 border border-slate-200 dark:border-white/10">{t("Cancel")}</button>}
+        <button disabled={busy} className="btn btn-primary flex-1 disabled:opacity-60">{busy ? t('Saving…') : editPost ? t('Save changes') : t('Submit for review')}</button>
       </div>
     </form>
   )
