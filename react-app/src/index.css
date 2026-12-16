@@ -14,3 +14,5 @@ body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-navy-950 dark:text-
   .rise { animation: rise .35s ease both; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
+
+html.lang-bn body, html.lang-bn input, html.lang-bn textarea, html.lang-bn select, html.lang-bn button { font-family: 'Hind Siliguri', 'Merriweather Sans', system-ui, sans-serif; }
