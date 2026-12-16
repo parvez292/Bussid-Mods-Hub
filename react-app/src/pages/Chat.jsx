@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { addDoc, arrayRemove, arrayUnion, collection, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 import { db, toDate } from '../firebase'
 import { Spinner } from '../ui'
+import { t } from '../i18n'
 
 export default function Chat({ user, profile, other, onBack }) {
   const chatId = [user.uid, other.id].sort().join('_')
@@ -40,7 +41,7 @@ export default function Chat({ user, profile, other, onBack }) {
     try {
       await addDoc(collection(chatRef, 'messages'), { text: t, senderId: user.uid, senderName: profile?.name || '', createdAt: serverTimestamp() })
       await updateDoc(chatRef, { lastMessage: t, lastSenderId: user.uid, updatedAt: serverTimestamp(), [`unread.${other.id}`]: true })
-    } catch (e2) { setErr('Failed to send: ' + e2.message) }
+    } catch (e2) { setErr(t('Failed to send:') + ' ' + e2.message) }
   }
   const toggleBlock = async () => {
     if (!iBlocked && !confirm(`Block ${other.name}? They won't be able to message you.`)) return
@@ -52,8 +53,8 @@ export default function Chat({ user, profile, other, onBack }) {
       <div className="flex items-center gap-3 border-b border-slate-200 pb-3 dark:border-white/10">
         <button onClick={onBack} className="text-lg">←</button>
         {other.photo ? <img src={other.photo} alt="" className="h-9 w-9 rounded-full object-cover" /> : <div className="grid h-9 w-9 place-items-center rounded-full bg-accent/15">👤</div>}
-        <div className="min-w-0 flex-1"><p className="truncate font-bold">{other.name}</p><p className="text-[11px] text-slate-500">{theirs?.online ? '🟢 Online' : 'Offline'}</p></div>
-        <button onClick={toggleBlock} className="rounded-full border border-slate-200 px-3 py-1 text-xs font-bold dark:border-white/10">{iBlocked ? 'Unblock' : 'Block'}</button>
+        <div className="min-w-0 flex-1"><p className="truncate font-bold">{other.name}</p><p className="text-[11px] text-slate-500">{theirs?.online ? t('🟢 Online') : t('Offline')}</p></div>
+        <button onClick={toggleBlock} className="rounded-full border border-slate-200 px-3 py-1 text-xs font-bold dark:border-white/10">{iBlocked ? t('Unblock') : t('Block')}</button>
       </div>
       <div className="flex-1 space-y-2 overflow-y-auto py-3">
         {!ready && !err ? <Spinner /> : msgs.map((m) => {
@@ -69,9 +70,9 @@ export default function Chat({ user, profile, other, onBack }) {
         <div ref={end} />
       </div>
       {err && <p className="pb-1 text-xs font-semibold text-red-500">{err}</p>}
-      {iBlocked ? <p className="py-2 text-center text-xs text-slate-500">You blocked this user. Unblock to send messages.</p>
-        : blockedMe ? <p className="py-2 text-center text-xs text-slate-500">You can't message this user.</p>
-        : <form onSubmit={send} className="flex gap-2"><input className="inp" placeholder="Type a message…" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} /><button className="btn btn-primary">Send</button></form>}
+      {iBlocked ? <p className="py-2 text-center text-xs text-slate-500">{t("You blocked this user. Unblock to send messages.")}</p>
+        : blockedMe ? <p className="py-2 text-center text-xs text-slate-500">{t("You can't message this user.")}</p>
+        : <form onSubmit={send} className="flex gap-2"><input className="inp" placeholder={t("Type a message…")} value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} /><button className="btn btn-primary">{t("Send")}</button></form>}
     </div>
   )
 }

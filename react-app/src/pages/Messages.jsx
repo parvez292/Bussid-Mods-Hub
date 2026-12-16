@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { collection, doc, getDoc, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore'
 import { db, toDate } from '../firebase'
 import { Empty, Spinner } from '../ui'
+import { t } from '../i18n'
 
 const cache = {}
 export default function Messages({ user, onChat }) {
@@ -20,7 +21,7 @@ export default function Messages({ user, onChat }) {
 
   return (
     <div className="mx-auto max-w-lg space-y-3">
-      <h2 className="text-xl font-extrabold">💬 Messages</h2>
+      <h2 className="text-xl font-extrabold">{t("💬 Messages")}</h2>
       {threads === null ? <Spinner /> : threads.length ? threads.map((t) => {
         const oid = t.participants.find((p) => p !== user.uid), o = cache[oid] || {}
         const unread = t.unread?.[user.uid] && t.lastSenderId !== user.uid
@@ -31,7 +32,7 @@ export default function Messages({ user, onChat }) {
             <div className="flex flex-col items-end gap-1"><span className="text-[11px] text-slate-400">{toDate(t.updatedAt)?.toLocaleDateString() || ''}</span>{unread && <span className="h-2.5 w-2.5 rounded-full bg-accent" />}</div>
           </button>
         )
-      }) : <Empty>No messages yet. Open a creator's profile and tap 💬 Message.</Empty>}
+      }) : <Empty>{t("No messages yet. Open a creator's profile and tap 💬 Message.")}</Empty>}
     </div>
   )
 }
