@@ -17,7 +17,7 @@ export function Card({ p, fav, onFav, onOpen }) {
           <button aria-label="Save" onClick={(e) => { e.stopPropagation(); onFav(p) }} className="text-lg transition active:scale-125">{fav ? '🔖' : '🏷️'}</button>
         </div>
         <h3 className="line-clamp-2 font-bold leading-snug">{p.title}</h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400">by {p.authorName || 'Unknown'} · 👁 {p.views || 0} · ⬇ {p.downloads || 0}{p.fileSize ? ` · ${p.fileSize}` : ''}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{t('by')} {p.authorName || 'Unknown'} · 👁 {p.views || 0} · ⬇ {p.downloads || 0}{p.fileSize ? ` · ${p.fileSize}` : ''}</p>
       </div>
     </article>
   )
