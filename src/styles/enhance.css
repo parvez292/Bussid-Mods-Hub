@@ -1,0 +1,440 @@
+/* Original <style id="bmh-enhance"> block */
+        /* ═══ BMH ENHANCEMENTS (winter theme, transitions, skeletons, PTR, streak, trading card, layout editor) ═══ */
+        :root {
+            --ice: #7dd3fc;
+            --ice-2: #bae6fd;
+            --silver: #cbd5e1;
+            --aurora-a: rgba(125, 211, 252, .20);
+            --aurora-b: rgba(167, 139, 250, .12);
+            --frost-bg: rgba(255, 255, 255, .72);
+            --frost-edge: rgba(186, 230, 253, .55)
+        }
+
+        html.dark {
+            --frost-bg: rgba(17, 24, 39, .66);
+            --frost-edge: rgba(125, 211, 252, .22);
+            --aurora-a: rgba(56, 189, 248, .14);
+            --aurora-b: rgba(139, 92, 246, .12)
+        }
+
+        /* F6 — winter atmosphere (decorative layers never take input) */
+        #bmh-aurora {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(520px 360px at 8% -4%, var(--aurora-a), transparent 70%), radial-gradient(480px 340px at 100% 6%, var(--aurora-b), transparent 70%), radial-gradient(600px 400px at 50% 112%, var(--aurora-a), transparent 72%)
+        }
+
+        #bmh-snow {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none
+        }
+
+        .modal-sheet,
+        #bottomnav {
+            -webkit-backdrop-filter: saturate(140%) blur(12px);
+            backdrop-filter: saturate(140%) blur(12px)
+        }
+
+        .modal-sheet {
+            border-top: 1px solid var(--frost-edge)
+        }
+
+        .card,
+        .adm-stat-card {
+            box-shadow: 0 0 0 1px var(--frost-edge) inset, 0 6px 18px rgba(56, 130, 190, .07)
+        }
+
+        .btn:active,
+        .nav-item:active {
+            transform: scale(.97)
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--ice);
+            outline-offset: 2px
+        }
+
+        /* F1 — cinematic view transitions (220–380ms, compositor-only) */
+        @keyframes bmhIn {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 12px, 0) scale(.988)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @keyframes bmhInFwd {
+            from {
+                opacity: 0;
+                transform: translate3d(16px, 6px, 0) scale(.988)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @keyframes bmhInBack {
+            from {
+                opacity: 0;
+                transform: translate3d(-16px, 6px, 0) scale(.988)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        html .view.active {
+            animation: bmhIn .3s cubic-bezier(.22, .8, .24, 1) both
+        }
+
+        html[data-nav-dir="fwd"] .view.active {
+            animation-name: bmhInFwd
+        }
+
+        html[data-nav-dir="back"] .view.active {
+            animation-name: bmhInBack
+        }
+
+        /* F3 — premium skeletons: silver shimmer, static icy edge, cheap opacity pulse (no per-item box-shadow animation) */
+        @keyframes bmhSkPulse {
+
+            0%,
+            100% {
+                opacity: .82
+            }
+
+            50% {
+                opacity: 1
+            }
+        }
+
+        .sk {
+            background-image: linear-gradient(100deg, var(--bg) 20%, rgba(203, 213, 225, .6) 42%, rgba(255, 255, 255, .85) 50%, rgba(203, 213, 225, .6) 58%, var(--bg) 80%);
+            background-size: 250% 100%;
+            box-shadow: 0 0 0 1px rgba(186, 230, 253, .35) inset, 0 0 8px rgba(125, 211, 252, .16);
+            animation: skShimmer 1.7s ease-in-out infinite, bmhSkPulse 2.4s ease-in-out infinite
+        }
+
+        html.dark .sk {
+            background-image: linear-gradient(100deg, rgba(255, 255, 255, .04) 20%, rgba(148, 163, 184, .22) 45%, rgba(226, 232, 240, .32) 50%, rgba(148, 163, 184, .22) 55%, rgba(255, 255, 255, .04) 80%);
+            box-shadow: 0 0 0 1px rgba(125, 211, 252, .14) inset, 0 0 8px rgba(56, 189, 248, .10)
+        }
+
+        .spin {
+            border-color: rgba(125, 211, 252, .2);
+            border-top-color: var(--ice)
+        }
+
+        /* F8 — scroll-driven 3D reveal (extends existing .post-card + IntersectionObserver) */
+        .post-card {
+            transform: perspective(900px) translate3d(0, 34px, 0) rotateX(7deg) rotateY(var(--ry, -3deg)) scale(.96);
+            transform-origin: 50% 100%;
+            transition: opacity .6s cubic-bezier(.16, 1, .3, 1), transform .7s cubic-bezier(.16, 1, .3, 1), border-color .3s, box-shadow .3s
+        }
+
+        .post-card:nth-child(even) {
+            --ry: 3deg
+        }
+
+        .post-card.show-card {
+            transform: perspective(900px) translate3d(0, 0, 0) rotateX(0) rotateY(0) scale(1)
+        }
+
+        @media (hover:hover) {
+            .post-card.show-card:hover {
+                transform: perspective(900px) translate3d(0, -4px, 0) scale(1)
+            }
+        }
+
+        .post-card.show-card:active {
+            transform: perspective(900px) scale(.975)
+        }
+
+        html.bmh-lite .post-card {
+            transform: translate3d(0, 20px, 0);
+            transition: opacity .35s ease, transform .4s ease
+        }
+
+        html.bmh-lite .post-card.show-card {
+            transform: none
+        }
+
+        /* F7 — bus pull-to-refresh */
+        #bmh-ptr {
+            position: fixed;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 0;
+            z-index: 600;
+            pointer-events: none;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center
+        }
+
+        #bmh-ptr .bus {
+            width: 64px;
+            height: 36px;
+            margin-bottom: 8px;
+            transform: translate3d(calc((var(--p, 0) - 1) * 120px), 0, 0);
+            opacity: calc(.25 + var(--p, 0) * .75)
+        }
+
+        #bmh-ptr .lbl {
+            position: absolute;
+            bottom: 2px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--t3)
+        }
+
+        #bmh-ptr.go .bus {
+            animation: bmhBusAway .55s ease-in forwards
+        }
+
+        #bmh-ptr.busy .bus {
+            animation: bmhBusBob .5s ease-in-out infinite alternate
+        }
+
+        @keyframes bmhBusBob {
+            to {
+                transform: translate3d(0, -3px, 0)
+            }
+        }
+
+        @keyframes bmhBusAway {
+            to {
+                transform: translate3d(130vw, 0, 0)
+            }
+        }
+
+        /* F4 — streak chip */
+        .bmh-streak {
+            margin: 10px 16px 0;
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--t1);
+            background: linear-gradient(135deg, rgba(186, 230, 253, .55), rgba(255, 255, 255, .7));
+            border: 1px solid var(--frost-edge)
+        }
+
+        html.dark .bmh-streak {
+            background: linear-gradient(135deg, rgba(56, 189, 248, .18), rgba(148, 163, 184, .10))
+        }
+
+        .bmh-streak small {
+            font-weight: 600;
+            color: var(--t3)
+        }
+
+        /* F5 — trading card */
+        .bmh-tcard {
+            margin: 14px 16px;
+            padding: 18px;
+            border-radius: 22px;
+            position: relative;
+            overflow: hidden;
+            color: #0f172a;
+            background: linear-gradient(135deg, #f8fafc, #dbeafe 45%, #e2e8f0);
+            border: 1.5px solid rgba(148, 163, 184, .7);
+            box-shadow: 0 10px 30px rgba(56, 130, 190, .22)
+        }
+
+        .bmh-tcard::before {
+            content: "";
+            position: absolute;
+            inset: -40% -20%;
+            background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .65) 50%, transparent 60%);
+            transform: translateX(-60%);
+            animation: bmhHolo 5s ease-in-out infinite;
+            pointer-events: none
+        }
+
+        html.bmh-lite .bmh-tcard::before {
+            animation: none;
+            display: none
+        }
+
+        @keyframes bmhHolo {
+
+            0%,
+            60% {
+                transform: translateX(-60%)
+            }
+
+            100% {
+                transform: translateX(60%)
+            }
+        }
+
+        .bmh-tcard .tc-top {
+            display: flex;
+            gap: 14px;
+            align-items: center
+        }
+
+        .bmh-tcard img {
+            width: 68px;
+            height: 68px;
+            border-radius: 18px;
+            object-fit: cover;
+            border: 2px solid #fff;
+            flex-shrink: 0
+        }
+
+        .bmh-tcard .tc-name {
+            font-size: 18px;
+            font-weight: 900;
+            overflow-wrap: anywhere
+        }
+
+        .bmh-tcard .tc-badge {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #0369a1
+        }
+
+        .bmh-tcard .tc-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 14px
+        }
+
+        .bmh-tcard .tc-stats div {
+            background: rgba(255, 255, 255, .7);
+            border-radius: 12px;
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #475569
+        }
+
+        .bmh-tcard .tc-stats b {
+            display: block;
+            font-size: 15px;
+            color: #0f172a
+        }
+
+        .bmh-tcard .tc-streak {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #0369a1
+        }
+
+        .bmh-tcard .tc-share {
+            margin-top: 12px;
+            width: 100%
+        }
+
+        /* F2 — dashboard layout editor */
+        .bmh-layout-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 8px 16px
+        }
+
+        .bmh-layout-bar .btn {
+            padding: 8px 12px;
+            font-size: 12px
+        }
+
+        .bmh-editing {
+            outline: 2px dashed var(--ice);
+            outline-offset: 3px;
+            border-radius: 14px;
+            position: relative
+        }
+
+        .bmh-editing.bmh-over {
+            outline-color: var(--accent);
+            background: rgba(125, 211, 252, .08)
+        }
+
+        .bmh-wtools {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+            padding: 4px 8px
+        }
+
+        .bmh-wtools button {
+            min-width: 34px;
+            min-height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--t1);
+            cursor: grab
+        }
+
+        /* F9/F10 */
+        #banned-reason {
+            max-width: 320px;
+            margin-top: 6px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: var(--danger-light);
+            color: var(--t1);
+            font-size: 13px;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap
+        }
+
+        #banned-reason.hidden {
+            display: none
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+            html .view.active {
+                animation: none !important
+            }
+
+            .sk {
+                animation: none !important
+            }
+
+            .post-card {
+                transform: none;
+                opacity: 1;
+                transition: none
+            }
+
+            #bmh-snow,
+            .bmh-tcard::before {
+                display: none !important
+            }
+
+            #bmh-ptr.go .bus,
+            #bmh-ptr.busy .bus {
+                animation: none
+            }
+        }
