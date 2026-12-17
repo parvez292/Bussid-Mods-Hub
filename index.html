@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#081B2D">
+    <title>BUSSID Mods Hub V6.1 — Frozen Winter Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Merriweather+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <meta name="app-version" content="6.1">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png">
+    <!-- PWA: installable standalone app (manifest.json + sw.js live in public/) -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Mods Hub">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- Font Awesome 6.5.1 is bundled locally (see src/main.jsx). -->
+
+    <!-- Third-party SDKs the legacy scripts expect as globals (`firebase`, `emailjs`). Classic, blocking, same order/versions as the original. -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-analytics-compat.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <!-- Flash-free theme/quality preferences. Must stay inline + synchronous in <head> (verbatim from the original). -->
+    <script id="bmh-prefs">
+
+        /* BUSSID Mods Hub V6.0 — flash-free preferences. Theme: Auto (local time) / Light / Dark. Quality: High (default) / Balanced / Lite — always user-chosen, never auto-detected. */
+        (function() {
+            try {
+                var d = document.documentElement,
+                    L = localStorage;
+                var T = {
+                    get: function() {
+                        var m = L.getItem('bmh-theme');
+                        return m === 'light' || m === 'dark' ? m : 'auto'
+                    },
+                    period: function(h) {
+                        h = h == null ? new Date().getHours() : h;
+                        return h >= 6 && h < 18 ? 'day' : (h >= 18 && h < 21 ? 'evening' : 'night')
+                    },
+                    apply: function() {
+                        var m = T.get(),
+                            p = T.period(),
+                            dark = m === 'dark' || (m === 'auto' && p !== 'day');
+                        d.classList.toggle('dark', dark);
+                        d.setAttribute('data-theme-mode', m);
+                        d.setAttribute('data-period', p);
+                        var mt = document.querySelector('meta[name="theme-color"]');
+                        if (mt) mt.setAttribute('content', dark ? '#061626' : '#e6f3fb');
+                        return dark
+                    },
+                    next: function() {
+                        var n = new Date(),
+                            c = n.getHours(),
+                            b = [6, 18, 21],
+                            t = new Date(n);
+                        for (var i = 0; i < b.length; i++) {
+                            if (c < b[i]) {
+                                t.setHours(b[i], 0, 0, 0);
+                                return t - n
+                            }
+                        }
+                        t.setDate(t.getDate() + 1);
+                        t.setHours(6, 0, 0, 0);
+                        return t - n
+                    },
+                    arm: function() {
+                        clearTimeout(T._t);
+                        T._t = setTimeout(function() {
+                            T.refresh()
+                        }, Math.min(T.next() + 500, 2147000000))
+                    },
+                    refresh: function() {
+                        T.apply();
+                        try {
+                            if (typeof updateThemeIcon === 'function' && document.getElementById('theme-ico')) updateThemeIcon()
+                        } catch (e) {}
+                        T.arm()
+                    },
+                    set: function(m) {
+                        if (m !== 'light' && m !== 'dark') m = 'auto';
+                        L.setItem('bmh-theme', m);
+                        T.refresh()
+                    }
+                };
+                window.BMHTheme = T;
+                T.apply();
+                T.arm();
+                document.addEventListener('visibilitychange', function() {
+                    if (!document.hidden) T.refresh()
+                });
+                window.addEventListener('focus', T.refresh);
+                var P = {
+                    quality: function(q) {
+                        if (q !== 'balanced' && q !== 'lite') q = 'high';
+                        L.setItem('bmh-quality', q);
+                        d.classList.toggle('bmh-lite', q === 'lite');
+                        d.classList.toggle('bmh-balanced', q === 'balanced');
+                        return q
+                    },
+                    fs: function(v) {
+                        v = (v === '112' || v === '125') ? v : '100';
+                        L.setItem('bmh-fs', v);
+                        d.classList.remove('bmh-fs-112', 'bmh-fs-125');
+                        if (v !== '100') d.classList.add('bmh-fs-' + v);
+                        return v
+                    },
+                    reading: function(on) {
+                        L.setItem('bmh-reading', on ? '1' : '0');
+                        d.classList.toggle('bmh-reading', !!on)
+                    }
+                };
+                window.BMHPrefs = P;
+                P.quality(L.getItem('bmh-quality'));
+                P.fs(L.getItem('bmh-fs'));
+                P.reading(L.getItem('bmh-reading') === '1');
+                if (L.getItem('bmh_winter_fx') === '"off"') d.classList.add('bmh-nofx');
+                if (L.getItem('bmh-weather') === 'on') {
+                    var w = JSON.parse(L.getItem('bmh_wx') || 'null');
+                    if (w && typeof w.cat === 'string' && Date.now() - w.t < 1800000 && /^(clear|cloud|fog|rain|snow|storm)$/.test(w.cat)) d.setAttribute('data-weather', w.cat)
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <!--
+      EXECUTION ORDER (important — do not reorder or remove `defer`):
+      1. main.jsx renders every React component synchronously (flushSync) -> the full original DOM exists.
+      2. The legacy scripts then run in the ORIGINAL order, in the shared global scope.
+      3. Only then does DOMContentLoaded fire, so every original DOMContentLoaded / onload hook still runs.
+      Module scripts and `defer` classic scripts share one ordered queue, hence the module comes first.
+      The <script defer src="legacy/NN-*.js"> tags are appended automatically AFTER Vite's module tag by
+      the `legacyScripts` plugin in vite.config.js (order = numeric filename prefix in public/legacy/).
+    -->
+    <script type="module" src="/src/main.jsx"></script>
+</head>
+
+<body>
+    <div id="root" style="display:contents"></div>
+</body>
+
+</html>
