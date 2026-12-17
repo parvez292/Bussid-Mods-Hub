@@ -1,0 +1,481 @@
+{
+  "styles": [
+    "reset.css",
+    "variables.css",
+    "global.css",
+    "enhance.css",
+    "winter.css",
+    "v61.css"
+  ],
+  "scripts": [
+    {
+      "file": "01-app-core.js",
+      "bytes": 517065,
+      "line": 13691
+    },
+    {
+      "file": "02-sw-register.js",
+      "bytes": 366,
+      "line": 24290
+    },
+    {
+      "file": "03-bmh-enhance.js",
+      "bytes": 51875,
+      "line": 24300
+    },
+    {
+      "file": "04-bmh-v6.js",
+      "bytes": 35415,
+      "line": 25330
+    },
+    {
+      "file": "05-bmh-v7.js",
+      "bytes": 13641,
+      "line": 26053
+    },
+    {
+      "file": "06-bmh-v8.js",
+      "bytes": 37197,
+      "line": 26319
+    },
+    {
+      "file": "07-bmh-v9.js",
+      "bytes": 51493,
+      "line": 27024
+    },
+    {
+      "file": "08-bmh-v62.js",
+      "bytes": 92298,
+      "line": 28097
+    },
+    {
+      "file": "09-bmh-zplus.js",
+      "bytes": 106010,
+      "line": 29878
+    },
+    {
+      "file": "10-bmh-i18n.js",
+      "bytes": 97112,
+      "line": 31749
+    }
+  ],
+  "components": [
+    {
+      "name": "BackgroundEffects",
+      "file": "src/components/Effects/BackgroundEffects.jsx",
+      "ids": [
+        "bmh-aurora",
+        "bmh-frost",
+        "bmh-snow",
+        "bg-fx",
+        "reading-progress-bar",
+        "bump-stack"
+      ],
+      "bytes": 899
+    },
+    {
+      "name": "LoadingScreen",
+      "file": "src/components/Screens/LoadingScreen.jsx",
+      "ids": [
+        "loading-screen"
+      ],
+      "bytes": 1762
+    },
+    {
+      "name": "BannedScreen",
+      "file": "src/components/Screens/BannedScreen.jsx",
+      "ids": [
+        "banned-screen"
+      ],
+      "bytes": 1721
+    },
+    {
+      "name": "VerificationScreen",
+      "file": "src/components/Screens/VerificationScreen.jsx",
+      "ids": [
+        "verification-screen"
+      ],
+      "bytes": 3691
+    },
+    {
+      "name": "MaintenanceScreen",
+      "file": "src/components/Screens/MaintenanceScreen.jsx",
+      "ids": [
+        "maintenance-screen"
+      ],
+      "bytes": 3626
+    },
+    {
+      "name": "DeviceLimitScreen",
+      "file": "src/components/Screens/DeviceLimitScreen.jsx",
+      "ids": [
+        "device-limit-screen"
+      ],
+      "bytes": 1602
+    },
+    {
+      "name": "AuthScreen",
+      "file": "src/components/Screens/AuthScreen.jsx",
+      "ids": [
+        "auth-screen"
+      ],
+      "bytes": 10763
+    },
+    {
+      "name": "Topbar",
+      "file": "src/components/Navbar/Topbar.jsx",
+      "ids": [
+        "topbar"
+      ],
+      "bytes": 3425
+    },
+    {
+      "name": "PullToRefreshLoader",
+      "file": "src/components/common/PullToRefreshLoader.jsx",
+      "ids": [
+        "ptr-loader"
+      ],
+      "bytes": 713
+    },
+    {
+      "name": "TutorialListView",
+      "file": "src/pages/TutorialListView.jsx",
+      "ids": [
+        "tutorialList-view"
+      ],
+      "bytes": 1225
+    },
+    {
+      "name": "TutorialVideoView",
+      "file": "src/pages/TutorialVideoView.jsx",
+      "ids": [
+        "tutorialVideo-view"
+      ],
+      "bytes": 2214
+    },
+    {
+      "name": "HomeView",
+      "file": "src/pages/HomeView.jsx",
+      "ids": [
+        "home-view"
+      ],
+      "bytes": 11603
+    },
+    {
+      "name": "DetailView",
+      "file": "src/pages/DetailView.jsx",
+      "ids": [
+        "detail-view"
+      ],
+      "bytes": 1084
+    },
+    {
+      "name": "CreateView",
+      "file": "src/pages/CreateView.jsx",
+      "ids": [
+        "create-view"
+      ],
+      "bytes": 9111
+    },
+    {
+      "name": "ProfileView",
+      "file": "src/pages/ProfileView.jsx",
+      "ids": [
+        "profile-view"
+      ],
+      "bytes": 993
+    },
+    {
+      "name": "EditProfileView",
+      "file": "src/pages/EditProfileView.jsx",
+      "ids": [
+        "edit-profile-view"
+      ],
+      "bytes": 6832
+    },
+    {
+      "name": "MyPostsView",
+      "file": "src/pages/MyPostsView.jsx",
+      "ids": [
+        "myposts-view"
+      ],
+      "bytes": 839
+    },
+    {
+      "name": "SearchView",
+      "file": "src/pages/SearchView.jsx",
+      "ids": [
+        "search-view"
+      ],
+      "bytes": 4892
+    },
+    {
+      "name": "LeaderboardView",
+      "file": "src/pages/LeaderboardView.jsx",
+      "ids": [
+        "leaderboard-view"
+      ],
+      "bytes": 1930
+    },
+    {
+      "name": "FavoritesView",
+      "file": "src/pages/FavoritesView.jsx",
+      "ids": [
+        "favorites-view"
+      ],
+      "bytes": 855
+    },
+    {
+      "name": "UserView",
+      "file": "src/pages/UserView.jsx",
+      "ids": [
+        "user-view"
+      ],
+      "bytes": 836
+    },
+    {
+      "name": "NotificationsView",
+      "file": "src/pages/NotificationsView.jsx",
+      "ids": [
+        "notifications-view"
+      ],
+      "bytes": 1170
+    },
+    {
+      "name": "MessagesView",
+      "file": "src/pages/MessagesView.jsx",
+      "ids": [
+        "messages-view"
+      ],
+      "bytes": 1058
+    },
+    {
+      "name": "ChatView",
+      "file": "src/pages/ChatView.jsx",
+      "ids": [
+        "chat-view"
+      ],
+      "bytes": 2793
+    },
+    {
+      "name": "ChatOptionsModal",
+      "file": "src/components/Modals/ChatOptionsModal.jsx",
+      "ids": [
+        "chat-options-modal"
+      ],
+      "bytes": 1945
+    },
+    {
+      "name": "MessageActionModal",
+      "file": "src/components/Modals/MessageActionModal.jsx",
+      "ids": [
+        "msg-action-modal"
+      ],
+      "bytes": 1586
+    },
+    {
+      "name": "MessageEditModal",
+      "file": "src/components/Modals/MessageEditModal.jsx",
+      "ids": [
+        "msg-edit-modal"
+      ],
+      "bytes": 1628
+    },
+    {
+      "name": "PrivacyView",
+      "file": "src/pages/PrivacyView.jsx",
+      "ids": [
+        "privacy-view"
+      ],
+      "bytes": 3067
+    },
+    {
+      "name": "TermsView",
+      "file": "src/pages/TermsView.jsx",
+      "ids": [
+        "terms-view"
+      ],
+      "bytes": 2920
+    },
+    {
+      "name": "AboutView",
+      "file": "src/pages/AboutView.jsx",
+      "ids": [
+        "about-view"
+      ],
+      "bytes": 3049
+    },
+    {
+      "name": "ContactView",
+      "file": "src/pages/ContactView.jsx",
+      "ids": [
+        "contact-view"
+      ],
+      "bytes": 3756
+    },
+    {
+      "name": "AdminView",
+      "file": "src/pages/AdminView.jsx",
+      "ids": [
+        "admin-view"
+      ],
+      "bytes": 32052
+    },
+    {
+      "name": "LiveSupportFab",
+      "file": "src/components/Support/LiveSupportFab.jsx",
+      "ids": [
+        "live-support-fab",
+        "fab-menu"
+      ],
+      "bytes": 3777
+    },
+    {
+      "name": "LiveSupportView",
+      "file": "src/components/Support/LiveSupportView.jsx",
+      "ids": [
+        "livesupport-view"
+      ],
+      "bytes": 2823
+    },
+    {
+      "name": "BottomNav",
+      "file": "src/components/Navbar/BottomNav.jsx",
+      "ids": [
+        "bottomnav"
+      ],
+      "bytes": 3179
+    },
+    {
+      "name": "ScrollTopButton",
+      "file": "src/components/common/ScrollTopButton.jsx",
+      "ids": [
+        "scroll-top"
+      ],
+      "bytes": 1480
+    },
+    {
+      "name": "Toast",
+      "file": "src/components/common/Toast.jsx",
+      "ids": [
+        "toast"
+      ],
+      "bytes": 371
+    },
+    {
+      "name": "Lightbox",
+      "file": "src/components/common/Lightbox.jsx",
+      "ids": [
+        "lightbox"
+      ],
+      "bytes": 1045
+    },
+    {
+      "name": "ConfirmModal",
+      "file": "src/components/Modals/ConfirmModal.jsx",
+      "ids": [
+        "confirm-modal"
+      ],
+      "bytes": 1512
+    },
+    {
+      "name": "ShareOverlay",
+      "file": "src/components/Modals/ShareOverlay.jsx",
+      "ids": [
+        "share-overlay"
+      ],
+      "bytes": 2741
+    },
+    {
+      "name": "NewMessageModal",
+      "file": "src/components/Modals/NewMessageModal.jsx",
+      "ids": [
+        "new-msg-modal"
+      ],
+      "bytes": 2008
+    },
+    {
+      "name": "NoticeModal",
+      "file": "src/components/Modals/NoticeModal.jsx",
+      "ids": [
+        "notice-modal"
+      ],
+      "bytes": 2142
+    },
+    {
+      "name": "ReportModal",
+      "file": "src/components/Modals/ReportModal.jsx",
+      "ids": [
+        "report-modal"
+      ],
+      "bytes": 4542
+    },
+    {
+      "name": "UserModal",
+      "file": "src/components/Modals/UserModal.jsx",
+      "ids": [
+        "user-modal"
+      ],
+      "bytes": 6929
+    },
+    {
+      "name": "PostModal",
+      "file": "src/components/Modals/PostModal.jsx",
+      "ids": [
+        "post-modal"
+      ],
+      "bytes": 4291
+    },
+    {
+      "name": "AdminReviewModal",
+      "file": "src/components/Modals/AdminReviewModal.jsx",
+      "ids": [
+        "adm-review-modal"
+      ],
+      "bytes": 1765
+    },
+    {
+      "name": "ChatModal",
+      "file": "src/components/Modals/ChatModal.jsx",
+      "ids": [
+        "chat-modal"
+      ],
+      "bytes": 1978
+    },
+    {
+      "name": "LiveSupportAdminModal",
+      "file": "src/components/Modals/LiveSupportAdminModal.jsx",
+      "ids": [
+        "livesupport-admin-modal"
+      ],
+      "bytes": 4227
+    },
+    {
+      "name": "ProfileCardModal",
+      "file": "src/components/Modals/ProfileCardModal.jsx",
+      "ids": [
+        "profile-card-modal"
+      ],
+      "bytes": 2050
+    },
+    {
+      "name": "DeleteAccountModal",
+      "file": "src/components/Modals/DeleteAccountModal.jsx",
+      "ids": [
+        "delete-account-modal"
+      ],
+      "bytes": 5180
+    },
+    {
+      "name": "OfflineScreen",
+      "file": "src/components/Screens/OfflineScreen.jsx",
+      "ids": [
+        "offline-screen"
+      ],
+      "bytes": 1820
+    }
+  ],
+  "warnings": [
+    "native change listener kept for <input #maint-end-inp>"
+  ]
+}
